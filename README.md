@@ -17,7 +17,7 @@
 ## Технологии
 
 - JDK 21;
-- Gradle 8.7;
+- Gradle Wrapper 8.7;
 - JavaFX Controls 21.0.2;
 - Apache POI 5.2.5;
 - Log4j 2.24.3;
@@ -25,19 +25,19 @@
 
 ## Сборка и запуск в Windows
 
-Установите JDK 21 и Gradle 8.7. В PowerShell, из корневой папки проекта:
+Установите JDK 21. Gradle отдельно устанавливать не требуется: в проект добавлен Gradle Wrapper 8.7. В PowerShell, из корневой папки проекта:
 
 ```powershell
-gradle clean test
-gradle build
-gradle installDist
-gradle javadoc
+.\gradlew.bat clean test
+.\gradlew.bat build
+.\gradlew.bat installDist
+.\gradlew.bat javadoc
 ```
 
 Запуск приложения из исходников:
 
 ```powershell
-gradle run
+.\gradlew.bat run
 ```
 
 Объединённый JAR для Windows создаётся в `build/libs/personal-expenses-1.0.0-all.jar`. Запуск из консоли:
@@ -46,7 +46,7 @@ gradle run
 java --enable-native-access=ALL-UNNAMED -jar .\build\libs\personal-expenses-1.0.0-all.jar
 ```
 
-Готовый JAR, тестовые отчёты, JavaDoc и Gradle distribution публикуются как артефакт в разделе **Actions** после успешной сборки.
+Готовый JAR, Gradle distribution, тестовые отчёты и JavaDoc публикуются как артефакт в разделе **Actions** после успешной сборки.
 
 ## Проверка
 
