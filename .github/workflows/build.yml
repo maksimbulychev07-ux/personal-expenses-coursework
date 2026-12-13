@@ -1,0 +1,36 @@
+name: Windows build and tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Extract project sources
+        shell: pwsh
+        run: tar -xzf personal-expenses-code.tar.gz
+      - name: Run tests, build application and generate JavaDoc
+        shell: pwsh
+        run: gradle clean test build javadoc --no-daemon
+      - name: Upload Windows JAR and JavaDoc
+        uses: actions/upload-artifact@v4
+        with:
+          name: personal-expenses-windows
+          path: |
+            build/libs/*-all.jar
+            build/docs/javadoc/
