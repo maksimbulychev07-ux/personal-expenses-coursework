@@ -1,0 +1,42 @@
+digraph UseCases {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.34", ranksep="0.55",
+         splines=polyline, fontname="Arial", labelloc="t",
+         label="UML-диаграмма прецедентов", fontsize=18];
+  node [fontname="Arial", fontsize=10, color="#3C6B55", penwidth=1.1];
+  edge [color="#52665B", penwidth=1.0, arrowsize=0.7, fontname="Arial", fontsize=8];
+
+  user [shape=plaintext, label="Пользователь\n(актор)", fontsize=11];
+
+  subgraph cluster_app {
+    label="Приложение «Личные траты»";
+    labelloc="t";
+    color="#8CA99A";
+    style="rounded";
+    penwidth=1.2;
+    margin=18;
+
+    add [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Добавить расход"];
+    amount [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Ввести сумму"];
+    date [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Указать дату"];
+    expense_category [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Выбрать категорию расхода"];
+    total [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Просмотреть общую сумму"];
+    stats [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Просмотреть статистику"];
+    filter [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Отфильтровать по категории"];
+    percent [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Посмотреть доли категорий"];
+    exportall [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Экспортировать все расходы в Excel"];
+    exportcat [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Экспортировать категорию в Excel"];
+
+    add -> amount [style=dashed, label="include"];
+    add -> date [style=dashed, label="include"];
+    add -> expense_category [style=dashed, label="include"];
+    stats -> percent [style=dashed, label="include"];
+    filter -> exportcat [style=dashed, label="после выбора категории"];
+  }
+
+  user -> add;
+  user -> total;
+  user -> stats;
+  user -> filter;
+  user -> exportall;
+  user -> exportcat;
+}

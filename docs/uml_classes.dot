@@ -1,0 +1,34 @@
+digraph UMLClasses {
+  graph [rankdir=TB, bgcolor="white", pad="0.22", nodesep="0.38", ranksep="0.48",
+         splines=ortho, fontname="Arial", labelloc="t",
+         label="UML-диаграмма классов приложения", fontsize=18];
+  node [shape=record, style="rounded,filled", fillcolor="#F5FAF7",
+        color="#3C6B55", penwidth=1.1, fontname="Arial", fontsize=9, margin="0.10,0.07"];
+  edge [color="#52665B", fontname="Arial", fontsize=8, arrowsize=0.7];
+
+  MainApp [label="{MainApp|+ start(Stage)\l- addExpense()\l- refreshData()\l- exportAll()\l- exportSelectedCategory()\l}"];
+  ExpenseService [label="{ExpenseService|- repository: ExpenseRepository\l+ addExpense(...) : Expense\l+ getAllExpenses() : List\l+ getTotalAmount() : BigDecimal\l+ getCategoryStatistics() : List\l}"];
+  ExcelExportService [label="{ExcelExportService|+ exportAll(...) : void\l+ exportCategory(...) : void\l}"];
+  AppPaths [label="{AppPaths|+ expensesFile() : Path\l}"];
+  ExpenseRepository [label="{«interface» ExpenseRepository|+ loadAll() : List\l+ saveAll(List) : void\l}", fillcolor="#EAF2ED"];
+  CsvExpenseRepository [label="{CsvExpenseRepository|- filePath: Path\l+ loadAll() : List\l+ saveAll(List) : void\l}"];
+  Expense [label="{Expense|id: UUID\ldate: LocalDate\lamount: BigDecimal\lcategory: String\ldescription: String\l}"];
+  CategoryStatistics [label="{CategoryStatistics|category: String\ltotalAmount: BigDecimal\lexpenseCount: long\lpercentage: BigDecimal\l}"];
+  ExpenseCategory [label="{ExpenseCategory|12 предустановленных категорий\l}"];
+
+  {rank=same; MainApp; AppPaths;}
+  {rank=same; ExpenseService; ExcelExportService;}
+  {rank=same; CsvExpenseRepository; ExpenseRepository;}
+  {rank=same; Expense; CategoryStatistics; ExpenseCategory;}
+
+  MainApp -> ExpenseService [label="использует"];
+  MainApp -> ExcelExportService [label="использует"];
+  MainApp -> AppPaths [label="получает путь"];
+  ExpenseService -> ExpenseRepository [label="зависит от"];
+  CsvExpenseRepository -> ExpenseRepository [arrowhead=empty, style=dashed, label="реализует"];
+  ExpenseService -> Expense [label="создаёт / читает"];
+  ExpenseService -> CategoryStatistics [label="рассчитывает"];
+  ExpenseService -> ExpenseCategory [label="проверяет"];
+  ExcelExportService -> Expense [label="экспортирует"];
+  ExcelExportService -> CategoryStatistics [label="экспортирует"];
+}
