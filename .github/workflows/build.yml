@@ -59,6 +59,22 @@ jobs:
       - name: Run tests, build application, distribution and JavaDoc
         shell: pwsh
         run: ./gradlew.bat clean test build installDist javadoc --no-daemon
+      - name: Smoke test packaged Windows JAR
+        shell: pwsh
+        run: |
+          $jar = Get-ChildItem "build/libs/*-all.jar" | Select-Object -First 1
+          if ($null -eq $jar) { throw "The packaged JAR was not created." }
+          $stdout = Join-Path $env:RUNNER_TEMP "personal-expenses-stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "personal-expenses-stderr.log"
+          $process = Start-Process -FilePath "java" -ArgumentList @("--enable-native-access=ALL-UNNAMED", "-jar", $jar.FullName) -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          if ($process.WaitForExit(10000)) {
+            if (Test-Path $stdout) { Get-Content $stdout }
+            if (Test-Path $stderr) { Get-Content $stderr }
+            if ($process.ExitCode -ne 0) { throw "The packaged JAR exited with code $($process.ExitCode)." }
+            throw "The packaged application closed before the startup check completed."
+          }
+          Stop-Process -Id $process.Id -Force
+          Write-Host "The packaged JAR started and remained active for 10 seconds."
       - name: Upload Windows build, tests and JavaDoc
         uses: actions/upload-artifact@v4
         with:
