@@ -58,7 +58,7 @@ jobs:
           }
       - name: Run tests, build application, distribution and JavaDoc
         shell: pwsh
-        run: .\\gradlew.bat clean test build installDist javadoc --no-daemon
+        run: ./gradlew.bat clean test build installDist javadoc --no-daemon
       - name: Upload Windows build, tests and JavaDoc
         uses: actions/upload-artifact@v4
         with:
