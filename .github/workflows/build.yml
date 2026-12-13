@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -24,13 +27,29 @@ jobs:
       - name: Extract project sources
         shell: pwsh
         run: tar -xzf personal-expenses-code.tar.gz
-      - name: Run tests, build application and generate JavaDoc
+      - name: Publish project source files
+        if: github.event_name == 'push'
         shell: pwsh
-        run: gradle clean test build javadoc --no-daemon
-      - name: Upload Windows JAR and JavaDoc
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build.gradle settings.gradle src docs
+          if (-not (git diff --cached --quiet)) {
+            git commit -m "Add application source code and project documentation"
+            git push
+          } else {
+            Write-Host "Source tree is already up to date."
+          }
+      - name: Run tests, build application, distribution and JavaDoc
+        shell: pwsh
+        run: gradle clean test build installDist javadoc --no-daemon
+      - name: Upload Windows build, tests and JavaDoc
         uses: actions/upload-artifact@v4
         with:
           name: personal-expenses-windows
           path: |
             build/libs/*-all.jar
+            build/install/personal-expenses/
             build/docs/javadoc/
+            build/test-results/test/
+            build/reports/tests/test/
