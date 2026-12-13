@@ -49,6 +49,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A build.gradle settings.gradle src docs gradle gradlew gradlew.bat
+          git add -f gradle/wrapper/gradle-wrapper.jar
           if (-not (git diff --cached --quiet)) {
             git commit -m "Add application source code and project documentation"
             git push
