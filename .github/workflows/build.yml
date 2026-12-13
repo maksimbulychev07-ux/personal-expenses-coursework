@@ -27,13 +27,25 @@ jobs:
       - name: Extract project sources
         shell: pwsh
         run: tar -xzf personal-expenses-code.tar.gz
+      - name: Normalize documentation filenames
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem docs -Filter '*.md' -File
+          foreach ($file in $files) {
+            $firstLine = Get-Content -LiteralPath $file.FullName -TotalCount 1 -Encoding UTF8
+            if ($firstLine -like '*Сценарии тестирования*') {
+              Move-Item -LiteralPath $file.FullName -Destination (Join-Path $file.DirectoryName 'test-scenarios.md') -Force
+            } elseif ($firstLine -like '*Сведения о реализации*') {
+              Move-Item -LiteralPath $file.FullName -Destination (Join-Path $file.DirectoryName 'implementation-notes.md') -Force
+            }
+          }
       - name: Publish project source files
         if: github.event_name == 'push'
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add build.gradle settings.gradle src docs
+          git add -A build.gradle settings.gradle src docs
           if (-not (git diff --cached --quiet)) {
             git commit -m "Add application source code and project documentation"
             git push
