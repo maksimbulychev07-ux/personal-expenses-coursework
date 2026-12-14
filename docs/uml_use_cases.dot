@@ -1,41 +1,37 @@
 digraph UseCases {
-  graph [rankdir=LR, bgcolor="white", pad="0.28", nodesep="0.42", ranksep="0.62",
-         splines=polyline, fontname="Arial", labelloc="t",
-         label="UML-диаграмма прецедентов приложения «Личные траты»", fontsize=18];
-  node [fontname="Arial", fontsize=11, color="#3C6B55", penwidth=1.2];
-  edge [color="#52665B", penwidth=1.0, arrowsize=0.8, arrowhead=none, fontname="Arial", fontsize=9];
 
-  user [shape=plaintext, label="Пользователь\n(актор)", fontsize=12];
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.42", ranksep="0.75",
+         splines=polyline, fontname="Arial", labelloc="t",
+         label="Диаграмма вариантов использования приложения «Личные траты»", fontsize=22];
+  node [fontname="Arial", fontsize=14, color="#333333", penwidth=1.35];
+  edge [color="#333333", penwidth=1.25, arrowhead=none];
+
+  user [shape=none, image="docs/uml_actor.png", label="Пользователь", labelloc=b, imagescale=true, fixedsize=true, width=0.8, height=1.35, fontsize=14];
 
   subgraph cluster_app {
     label="Приложение «Личные траты»";
-    labelloc="t";
-    color="#8CA99A";
-    style="rounded";
-    penwidth=1.3;
-    margin=22;
+    fontsize=18; fontname="Arial"; color="#333333"; penwidth=1.4;
+    style="rounded"; margin=24;
 
-    add [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Добавить расход"];
-    amount [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Ввести сумму"];
-    date [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Указать дату"];
-    category [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Выбрать категорию"];
-    total [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Просмотреть общую сумму"];
-    stats [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Просмотреть статистику"];
-    filter [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Отфильтровать по категории"];
-    percent [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Просмотреть доли категорий"];
-    exportall [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Экспортировать все расходы в Excel"];
-    exportcat [shape=ellipse, style=filled, fillcolor="#F5FAF7", label="Экспортировать выбранную категорию в Excel"];
+    add [shape=ellipse, label="Добавить расход", width=3.0, height=0.7];
+    total [shape=ellipse, label="Просмотреть общую сумму расходов", width=3.6, height=0.7];
+    stats [shape=ellipse, label="Просмотреть статистику по категориям", width=3.8, height=0.7];
+    filter [shape=ellipse, label="Отфильтровать расходы по категории", width=3.8, height=0.7];
+    all [shape=ellipse, label="Экспортировать все расходы в Excel", width=3.8, height=0.7];
+    cat [shape=ellipse, label="Экспортировать расходы выбранной категории", width=4.5, height=0.7];
 
-    add -> amount [style=dashed, arrowhead=empty, label="«include»"];
-    add -> date [style=dashed, arrowhead=empty, label="«include»"];
-    add -> category [style=dashed, arrowhead=empty, label="«include»"];
-    stats -> percent [style=dashed, arrowhead=empty, label="«include»"];
+    {rank=same; add; total; stats; filter; all; cat;}
+    add -> total [style=invis, weight=10];
+    total -> stats [style=invis, weight=10];
+    stats -> filter [style=invis, weight=10];
+    filter -> all [style=invis, weight=10];
+    all -> cat [style=invis, weight=10];
   }
 
   user -> add;
   user -> total;
   user -> stats;
   user -> filter;
-  user -> exportall;
-  user -> exportcat;
+  user -> all;
+  user -> cat;
 }

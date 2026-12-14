@@ -1,41 +1,35 @@
-digraph Flow {
-  graph [rankdir=TB, bgcolor="white", pad="0.24", nodesep="0.30", ranksep="0.38",
-         splines=polyline, fontname="Arial", labelloc="t",
-         label="Блок-схема основного алгоритма приложения", fontsize=18];
-  node [fontname="Arial", fontsize=10, color="#3C6B55", penwidth=1.2, style="filled", fillcolor="#F5FAF7"];
-  edge [fontname="Arial", fontsize=9, color="#52665B", arrowsize=0.8];
+digraph AddExpense {
+    graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.45",
+           splines=ortho, fontname="Arial", labelloc="t",
+           label="Блок-схема алгоритма добавления расхода", fontsize=22];
+    node [fontname="Arial", fontsize=13, color="#111111", penwidth=1.4,
+          style="filled", fillcolor="white", margin="0.16,0.10"];
+    edge [fontname="Arial", fontsize=11, color="#111111", penwidth=1.25, arrowsize=0.8];
 
-  start [shape=oval, label="Начало"];
-  load [shape=box, label="Загрузить CSV; если файла нет —\nсоздать пустой список"];
-  file_valid [shape=diamond, label="Данные загружены\nкорректно?"];
-  file_error [shape=box, fillcolor="#FFF5F0", color="#A45A45", label="Записать ошибку\nПоказать сообщение"];
-  ui [shape=box, label="Открыть главное окно JavaFX"];
-  action [shape=diamond, label="Действие пользователя"];
-  add [shape=box, label="Ввести сумму, категорию и дату"];
-  valid [shape=diamond, label="Данные корректны?"];
-  reject [shape=box, fillcolor="#FFF5F0", color="#A45A45", label="Показать ошибку\nНе менять CSV"];
-  save [shape=box, label="Создать Expense\nСохранить CSV"];
-  filter [shape=box, label="Отфильтровать расходы\nПересчитать статистику"];
-  export [shape=box, label="Сформировать XLSX\nчерез Apache POI"];
-  refresh [shape=box, label="Обновить таблицы\nи диаграмму"];
-  close [shape=oval, label="Завершение работы"];
+    start [shape=oval, label="Начало"];
+    input [shape=parallelogram, label="Ввести сумму, выбрать категорию,\nуказать дату и описание"];
+    click [shape=box, label="Нажать кнопку «Добавить расход»"];
+    valid [shape=diamond, label="Данные формы\nкорректны?"];
+    invalid [shape=box, label="Показать сообщение\nоб ошибке ввода"];
+    load [shape=box, label="Загрузить сохранённый список\nрасходов из CSV"];
+    create [shape=box, label="Создать объект Expense\nи добавить его в список"];
+    save [shape=box, label="Сохранить обновлённый список\nрасходов в CSV-файл"];
+    saved [shape=diamond, label="Сохранение\nвыполнено?"];
+    file_error [shape=box, label="Записать ошибку в журнал\nи показать сообщение\nо проблеме с CSV"];
+    clear [shape=box, label="Очистить поля формы\nи сбросить значения"];
+    refresh [shape=box, label="Обновить список, сумму,\nстатистику и диаграмму"];
+    success [shape=box, label="Показать сообщение:\n«Расход успешно добавлен»"];
+    finish [shape=oval, label="Возврат к главному окну"];
+    retry [shape=oval, label="Возврат к форме ввода"];
 
-  {rank=same; add; filter; export; close;}
-  start -> load -> file_valid;
-  file_valid -> ui [label="Да"];
-  file_valid -> file_error [label="Нет"];
-  file_error -> ui;
-  ui -> action;
-  action -> add [label="Добавить"];
-  action -> filter [label="Фильтр / статистика"];
-  action -> export [label="Экспорт"];
-  action -> close [label="Закрыть"];
-  add -> valid;
-  valid -> save [label="Да"];
-  valid -> reject [label="Нет"];
-  reject -> action;
-  save -> refresh;
-  filter -> refresh;
-  refresh -> action;
-  export -> action;
+    start -> input -> click -> valid;
+    valid -> invalid [label="Нет"];
+    invalid -> input [label="После исправления данных", constraint=false];
+    valid -> load [label="Да"];
+    load -> create -> save -> saved;
+    saved -> clear [label="Да"];
+    clear -> refresh -> success -> finish;
+    saved -> file_error [label="Нет"];
+    load -> file_error [label="Ошибка чтения CSV", constraint=false];
+    file_error -> retry;
 }
