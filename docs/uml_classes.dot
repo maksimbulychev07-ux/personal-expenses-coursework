@@ -1,20 +1,20 @@
 digraph UMLClasses {
-  graph [rankdir=TB, bgcolor="white", pad="0.22", nodesep="0.38", ranksep="0.48",
+  graph [rankdir=TB, bgcolor="white", pad="0.28", nodesep="0.42", ranksep="0.55",
          splines=ortho, fontname="Arial", labelloc="t",
          label="UML-диаграмма классов приложения", fontsize=18];
   node [shape=record, style="rounded,filled", fillcolor="#F5FAF7",
-        color="#3C6B55", penwidth=1.1, fontname="Arial", fontsize=9, margin="0.10,0.07"];
-  edge [color="#52665B", fontname="Arial", fontsize=8, arrowsize=0.7];
+        color="#3C6B55", penwidth=1.2, fontname="Arial", fontsize=10, margin="0.12,0.08"];
+  edge [color="#52665B", fontname="Arial", fontsize=9, arrowsize=0.8];
 
-  MainApp [label="{MainApp|+ start(Stage)\l- addExpense()\l- refreshData()\l- exportAll()\l- exportSelectedCategory()\l}"];
-  ExpenseService [label="{ExpenseService|- repository: ExpenseRepository\l+ addExpense(...) : Expense\l+ getAllExpenses() : List\l+ getTotalAmount() : BigDecimal\l+ getCategoryStatistics() : List\l}"];
-  ExcelExportService [label="{ExcelExportService|+ exportAll(...) : void\l+ exportCategory(...) : void\l}"];
+  MainApp [label="{MainApp|+ start(Stage)\l- addExpense()\l- refreshData()\l- refreshExpenseTable()\l- updatePieChart(...)\l- exportAll(...)\l- exportSelectedCategory(...)\l}"];
+  ExpenseService [label="{ExpenseService|- repository: ExpenseRepository\l+ addExpense(...) : Expense\l+ getAllExpenses() : List\l+ getExpensesByCategory(...) : List\l+ getTotalAmount() : BigDecimal\l+ getCategoryStatistics() : List\l+ getCategoryStatistics(...) : CategoryStatistics\l}"];
+  ExcelExportService [label="{ExcelExportService|+ exportAll(...) : void\l+ exportCategory(...) : void\l- export(...) : void\l}"];
   AppPaths [label="{AppPaths|+ expensesFile() : Path\l}"];
   ExpenseRepository [label="{«interface» ExpenseRepository|+ loadAll() : List\l+ saveAll(List) : void\l}", fillcolor="#EAF2ED"];
-  CsvExpenseRepository [label="{CsvExpenseRepository|- filePath: Path\l+ loadAll() : List\l+ saveAll(List) : void\l}"];
-  Expense [label="{Expense|id: UUID\ldate: LocalDate\lamount: BigDecimal\lcategory: String\ldescription: String\l}"];
-  CategoryStatistics [label="{CategoryStatistics|category: String\ltotalAmount: BigDecimal\lexpenseCount: long\lpercentage: BigDecimal\l}"];
-  ExpenseCategory [label="{ExpenseCategory|12 предустановленных категорий\l}"];
+  CsvExpenseRepository [label="{CsvExpenseRepository|- filePath: Path\l+ getFilePath() : Path\l+ loadAll() : List\l+ saveAll(List) : void\l- parseCsvLine(...) : List\l}"];
+  Expense [label="{«record» Expense|id: UUID\ldate: LocalDate\lamount: BigDecimal\lcategory: String\ldescription: String\l}"];
+  CategoryStatistics [label="{«record» CategoryStatistics|category: String\ltotalAmount: BigDecimal\lexpenseCount: long\lpercentage: BigDecimal\l}"];
+  ExpenseCategory [label="{«enum» ExpenseCategory|12 предустановленных категорий\l+ titles() : List\l+ containsTitle(...) : boolean\l}"];
 
   {rank=same; MainApp; AppPaths;}
   {rank=same; ExpenseService; ExcelExportService;}

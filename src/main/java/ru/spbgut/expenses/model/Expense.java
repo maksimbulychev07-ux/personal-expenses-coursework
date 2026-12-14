@@ -40,6 +40,9 @@ public record Expense(
         if (category.isBlank()) {
             throw new IllegalArgumentException("Необходимо выбрать категорию расхода.");
         }
+        if (!ExpenseCategory.containsTitle(category)) {
+            throw new IllegalArgumentException("Категория отсутствует в справочнике расходов: " + category);
+        }
 
         description = description == null ? "" : description.trim();
     }

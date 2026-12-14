@@ -68,7 +68,19 @@ public class CsvExpenseRepository implements ExpenseRepository {
         List<Expense> expenses = new ArrayList<>();
 
         try (BufferedReader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
-            String line = reader.readLine();
+            String header = reader.readLine();
+            if (header == null) {
+                throw new IOException("CSV-файл пустой: отсутствует заголовок " + filePath);
+            }
+            if (header.startsWith("\uFEFF")) {
+                header = header.substring(1);
+            }
+            if (!HEADER.equals(header)) {
+                throw new IOException("Некорректный заголовок CSV-файла " + filePath
+                        + ". Ожидалось: " + HEADER);
+            }
+
+            String line;
             int lineNumber = 1;
 
             while ((line = reader.readLine()) != null) {
@@ -138,17 +150,22 @@ public class CsvExpenseRepository implements ExpenseRepository {
         }
 
         try {
-            Files.move(
-                    temporaryFile,
-                    filePath,
-                    StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE
-            );
-        } catch (AtomicMoveNotSupportedException exception) {
-            Files.move(temporaryFile, filePath, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException exception) {
-            Files.deleteIfExists(temporaryFile);
-            throw exception;
+            try {
+                Files.move(
+                        temporaryFile,
+                        filePath,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE
+                );
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporaryFile, filePath, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            try {
+                Files.deleteIfExists(temporaryFile);
+            } catch (IOException cleanupException) {
+                LOGGER.warn("Не удалось удалить временный файл {}", temporaryFile, cleanupException);
+            }
         }
 
         LOGGER.info("Сохранено записей о расходах: {}", expenses.size());
@@ -187,20 +204,44 @@ public class CsvExpenseRepository implements ExpenseRepository {
         List<String> fields = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         boolean insideQuotes = false;
+        boolean afterClosingQuote = false;
 
         for (int index = 0; index < line.length(); index++) {
             char character = line.charAt(index);
 
-            if (character == '"') {
-                if (insideQuotes && index + 1 < line.length() && line.charAt(index + 1) == '"') {
-                    current.append('"');
-                    index++;
+            if (insideQuotes) {
+                if (character == '"') {
+                    if (index + 1 < line.length() && line.charAt(index + 1) == '"') {
+                        current.append('"');
+                        index++;
+                    } else {
+                        insideQuotes = false;
+                        afterClosingQuote = true;
+                    }
                 } else {
-                    insideQuotes = !insideQuotes;
+                    current.append(character);
                 }
-            } else if (character == ';' && !insideQuotes) {
+                continue;
+            }
+
+            if (afterClosingQuote) {
+                if (character != ';') {
+                    throw new IllegalArgumentException("После закрывающей кавычки ожидался разделитель.");
+                }
                 fields.add(current.toString());
                 current.setLength(0);
+                afterClosingQuote = false;
+                continue;
+            }
+
+            if (character == ';') {
+                fields.add(current.toString());
+                current.setLength(0);
+            } else if (character == '"') {
+                if (current.length() != 0) {
+                    throw new IllegalArgumentException("Кавычка допустима только в начале CSV-поля.");
+                }
+                insideQuotes = true;
             } else {
                 current.append(character);
             }

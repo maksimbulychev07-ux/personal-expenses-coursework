@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   windows:
@@ -20,42 +20,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Set up Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - name: Extract project sources
-        shell: pwsh
-        run: tar -xzf personal-expenses-code.tar.gz
-      - name: Normalize documentation filenames
-        shell: pwsh
-        run: |
-          $files = Get-ChildItem docs -Filter '*.md' -File
-          foreach ($file in $files) {
-            $firstLine = Get-Content -LiteralPath $file.FullName -TotalCount 1 -Encoding UTF8
-            if ($firstLine -like '*Сценарии тестирования*') {
-              Move-Item -LiteralPath $file.FullName -Destination (Join-Path $file.DirectoryName 'test-scenarios.md') -Force
-            } elseif ($firstLine -like '*Сведения о реализации*') {
-              Move-Item -LiteralPath $file.FullName -Destination (Join-Path $file.DirectoryName 'implementation-notes.md') -Force
-            }
-          }
-      - name: Generate Gradle wrapper
-        shell: pwsh
-        run: gradle wrapper --gradle-version 8.7 --no-daemon
-      - name: Publish project source files
-        if: github.event_name == 'push'
-        shell: pwsh
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A build.gradle settings.gradle src docs gradle gradlew gradlew.bat
-          git add -f gradle/wrapper/gradle-wrapper.jar
-          if (-not (git diff --cached --quiet)) {
-            git commit -m "Add application source code and project documentation"
-            git push
-          } else {
-            Write-Host "Source tree is already up to date."
-          }
       - name: Run tests, build application, distribution and JavaDoc
         shell: pwsh
         run: ./gradlew.bat clean test build installDist javadoc --no-daemon
@@ -70,7 +34,7 @@ jobs:
           if ($process.WaitForExit(10000)) {
             if (Test-Path $stdout) { Get-Content $stdout }
             if (Test-Path $stderr) { Get-Content $stderr }
-            if ($process.ExitCode -ne 0) { throw "The packaged JAR exited with code $($process.ExitCode)." }
+            if ($process.ExitCode -ne 0) { throw "The packaged application exited with code $($process.ExitCode)." }
             throw "The packaged application closed before the startup check completed."
           }
           Stop-Process -Id $process.Id -Force
