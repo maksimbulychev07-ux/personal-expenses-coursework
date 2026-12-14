@@ -1,48 +1,41 @@
 digraph Flow {
-  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.32", ranksep="0.42",
-         fontname="Arial", labelloc="t", label="Блок-схема основного алгоритма приложения", fontsize=18];
+  graph [rankdir=TB, bgcolor="white", pad="0.24", nodesep="0.30", ranksep="0.38",
+         splines=polyline, fontname="Arial", labelloc="t",
+         label="Блок-схема основного алгоритма приложения", fontsize=18];
   node [fontname="Arial", fontsize=10, color="#3C6B55", penwidth=1.2, style="filled", fillcolor="#F5FAF7"];
-  edge [fontname="Arial", fontsize=9, color="#52665B", arrowsize=0.7];
+  edge [fontname="Arial", fontsize=9, color="#52665B", arrowsize=0.8];
 
   start [shape=oval, label="Начало"];
-  path [shape=box, label="Определить путь к CSV-файлу"];
-  exists [shape=diamond, label="Файл существует?"];
-  empty [shape=box, label="Начать с пустого списка"];
-  load [shape=box, label="Загрузить расходы из CSV"];
-  loaded [shape=diamond, label="Данные прочитаны?"];
-  error [shape=box, fillcolor="#FFF5F0", color="#A45A45", label="Записать ошибку в журнал\nПоказать сообщение пользователю"];
+  load [shape=box, label="Загрузить CSV; если файла нет —\nсоздать пустой список"];
+  file_valid [shape=diamond, label="Данные загружены\nкорректно?"];
+  file_error [shape=box, fillcolor="#FFF5F0", color="#A45A45", label="Записать ошибку\nПоказать сообщение"];
   ui [shape=box, label="Открыть главное окно JavaFX"];
   action [shape=diamond, label="Действие пользователя"];
-  input [shape=box, label="Получить сумму, категорию, дату\nи описание"];
+  add [shape=box, label="Ввести сумму, категорию и дату"];
   valid [shape=diamond, label="Данные корректны?"];
-  invalid [shape=box, fillcolor="#FFF5F0", color="#A45A45", label="Показать сообщение об ошибке\nНе изменять файл"];
-  save [shape=box, label="Создать запись Expense\nСохранить список в CSV"];
-  stats [shape=box, label="Рассчитать сумму и статистику\nпо категориям"];
-  export [shape=box, label="Сформировать XLSX через Apache POI"];
-  refresh [shape=box, label="Обновить таблицы и диаграмму"];
-  back [shape=box, label="Вернуться к главному окну"];
+  reject [shape=box, fillcolor="#FFF5F0", color="#A45A45", label="Показать ошибку\nНе менять CSV"];
+  save [shape=box, label="Создать Expense\nСохранить CSV"];
+  filter [shape=box, label="Отфильтровать расходы\nПересчитать статистику"];
+  export [shape=box, label="Сформировать XLSX\nчерез Apache POI"];
+  refresh [shape=box, label="Обновить таблицы\nи диаграмму"];
   close [shape=oval, label="Завершение работы"];
 
-  start -> path -> exists;
-  exists -> empty [label="Нет"];
-  exists -> load [label="Да"];
-  empty -> ui;
-  load -> loaded;
-  loaded -> ui [label="Да"];
-  loaded -> error [label="Нет"];
-  error -> ui;
+  {rank=same; add; filter; export; close;}
+  start -> load -> file_valid;
+  file_valid -> ui [label="Да"];
+  file_valid -> file_error [label="Нет"];
+  file_error -> ui;
   ui -> action;
-  action -> input [label="Добавить расход"];
-  action -> stats [label="Статистика / фильтр"];
+  action -> add [label="Добавить"];
+  action -> filter [label="Фильтр / статистика"];
   action -> export [label="Экспорт"];
   action -> close [label="Закрыть"];
-  input -> valid;
+  add -> valid;
   valid -> save [label="Да"];
-  valid -> invalid [label="Нет"];
-  invalid -> back;
-  save -> stats;
-  stats -> refresh;
-  export -> back;
-  refresh -> back;
-  back -> action;
+  valid -> reject [label="Нет"];
+  reject -> action;
+  save -> refresh;
+  filter -> refresh;
+  refresh -> action;
+  export -> action;
 }
