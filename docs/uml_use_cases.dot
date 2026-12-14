@@ -1,5 +1,5 @@
-digraph UseCases {
 
+digraph UseCases {
   graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.42", ranksep="0.75",
          splines=polyline, fontname="Arial", labelloc="t",
          label="Диаграмма вариантов использования приложения «Личные траты»", fontsize=22];
